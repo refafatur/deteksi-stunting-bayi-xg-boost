@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Deteksi Stunting Bayi</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* — Reset & Base — */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: "Poppins", sans-serif;
+        line-height: 1.6;
+        color: #333;
+        background: #f4f7fb;
+      }
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+      }
+      section {
+        padding: 80px 20px;
+        position: relative;
+      }
+
+      /* — Navbar — */
+      header {
+        width: 100%;
+        position: fixed;
+        top: 0;
+        left: 0;
+        background: rgba(255, 255, 255, 0.95);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        z-index: 1000;
+      }
+      .nav-container {
+        max-width: 1100px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 20px;
+      }
+      .nav-logo {
+        font-weight: 700;
+        font-size: 1.5rem;
+        color: #1976d2;
+      }
+      .nav-menu {
+        display: flex;
+        gap: 24px;
+      }
+      .nav-menu a {
+        font-weight: 500;
+        position: relative;
+      }
+      .nav-menu a::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -4px;
+        width: 0%;
+        height: 2px;
+        background: #1976d2;
+        transition: width 0.3s;
+      }
+      .nav-menu a:hover::after {
+        width: 100%;
+      }
+
+      /* — Hero / Intro Section — */
+      #hero {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        background: linear-gradient(135deg, #e0efff 0%, #cfeaf9 100%);
+      }
+      #hero .hero-content {
+        max-width: 600px;
+      }
+      #hero h1 {
+        font-size: 2.8rem;
+        color: #1976d2;
+        margin-bottom: 16px;
+      }
+      #hero p {
+        font-size: 1.15rem;
+        margin-bottom: 32px;
+        color: #444;
+      }
+      #hero .btn-primary {
+        padding: 14px 28px;
+        background: #1976d2;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: background 0.3s, transform 0.2s;
+      }
+      #hero .btn-primary:hover {
+        background: #155a9c;
+        transform: translateY(-3px);
+      }
+
+      /* — About Section — */
+      #about {
+        background: #fff;
+      }
+      #about .about-container {
+        max-width: 900px;
+        margin: 0 auto;
+        text-align: center;
+      }
+      #about h2 {
+        font-size: 2rem;
+        color: #1976d2;
+        margin-bottom: 16px;
+      }
+      #about p {
+        color: #555;
+        font-size: 1.05rem;
+        line-height: 1.65;
+      }
+
+      /* — Deteksi / Form Section — */
+      #deteksi {
+        background: #f9fcff;
+      }
+      #deteksi .deteksi-flex {
+        display: flex;
+        gap: 32px;
+        justify-content: center;
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+      #deteksi .form-wrapper {
+        max-width: 400px;
+        min-width: 260px;
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        padding: 32px 24px;
+        flex: 1 1 320px;
+      }
+      #deteksi .hasil-wrapper {
+        max-width: 400px;
+        min-width: 260px;
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        padding: 32px 24px;
+        flex: 1 1 320px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 340px;
+      }
+      @media (max-width: 900px) {
+        #deteksi .deteksi-flex {
+          flex-direction: column;
+          gap: 20px;
+          align-items: stretch;
+        }
+        #deteksi .form-wrapper,
+        #deteksi .hasil-wrapper {
+          max-width: 100%;
+          min-width: 0;
+        }
+      }
+      #deteksi h2 {
+        text-align: center;
+        color: #1976d2;
+        margin-bottom: 24px;
+        font-size: 1.8rem;
+      }
+      #deteksi label {
+        display: block;
+        margin-top: 16px;
+        font-weight: 500;
+        color: #1976d2;
+      }
+      #deteksi input,
+      #deteksi select {
+        width: 100%;
+        padding: 12px;
+        margin-top: 6px;
+        border: 1.5px solid #cbd6e4;
+        border-radius: 8px;
+        font-size: 1rem;
+        background: #f7fbff;
+        transition: border-color 0.2s;
+      }
+      #deteksi input:focus,
+      #deteksi select:focus {
+        border-color: #1976d2;
+        outline: none;
+      }
+      #deteksi button {
+        margin-top: 24px;
+        padding: 14px 0;
+        width: 100%;
+        background: #1976d2;
+        color: #fff;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.3s, transform 0.2s;
+      }
+      #deteksi button:hover {
+        background: #155a9c;
+        transform: translateY(-2px);
+      }
+
+      /* — Hasil Section — */
+      #hasil {
+        background: #fff;
+      }
+      #hasil .hasil-wrapper {
+        max-width: 480px;
+        margin: 0 auto;
+        text-align: center;
+        padding: 32px 24px;
+      }
+      #hasil .result-card {
+        background: linear-gradient(135deg, #e0efff 0%, #cfeaf9 100%);
+        border-radius: 20px;
+        padding: 32px 20px 28px 20px;
+        box-shadow: 0 6px 24px rgba(25, 118, 210, 0.1);
+        border-left: 8px solid #1976d2;
+        position: relative;
+        transition: border-color 0.3s;
+        min-width: 240px;
+      }
+      #hasil .result-card.stunting {
+        border-left-color: #d32f2f;
+      }
+      #hasil .result-card.normal {
+        border-left-color: #388e3c;
+      }
+      #hasil .result-card.other {
+        border-left-color: #fbc02d;
+      }
+      #hasil .result-status {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+      #hasil .result-icon {
+        font-size: 2.2rem;
+        margin-right: 2px;
+      }
+      #hasil .label {
+        font-size: 1.7rem;
+        font-weight: 700;
+        margin-bottom: 0;
+        transition: color 0.3s;
+      }
+      #hasil .result-card .text {
+        font-size: 1.13rem;
+        color: #444;
+        margin-bottom: 10px;
+        margin-top: 8px;
+      }
+      .percent-bar {
+        width: 100%;
+        height: 26px;
+        background: #e0e0e0;
+        border-radius: 13px;
+        margin: 14px 0 18px 0;
+        overflow: hidden;
+        position: relative;
+        box-shadow: 0 2px 8px rgba(25, 118, 210, 0.07);
+      }
+      .percent-bar-inner {
+        height: 100%;
+        border-radius: 13px;
+        transition: width 0.7s, background 0.3s;
+        text-align: right;
+        color: #fff;
+        font-weight: 700;
+        font-size: 1.08rem;
+        padding-right: 14px;
+        line-height: 26px;
+        box-sizing: border-box;
+        letter-spacing: 0.5px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+      }
+      .result-info {
+        font-size: 1.05rem;
+        color: #1976d2;
+        margin-bottom: 8px;
+        margin-top: 8px;
+      }
+      .result-rekom {
+        background: #fffbe6;
+        border-radius: 10px;
+        padding: 12px 14px;
+        color: #a67c00;
+        font-size: 1.08rem;
+        margin-top: 16px;
+        margin-bottom: 0;
+        box-shadow: 0 2px 8px rgba(251, 192, 45, 0.07);
+      }
+      .result-input {
+        font-size: 0.98rem;
+        color: #555;
+        margin-top: 10px;
+        margin-bottom: 0;
+      }
+
+      /* — Footer / Contact Section — */
+      #contact {
+        background: #f4f7fb;
+      }
+      #contact .contact-container {
+        max-width: 800px;
+        margin: 0 auto;
+        text-align: center;
+      }
+      #contact h2 {
+        font-size: 1.9rem;
+        color: #1976d2;
+        margin-bottom: 16px;
+      }
+      #contact p {
+        font-size: 1.05rem;
+        color: #555;
+        margin-bottom: 16px;
+      }
+      #contact .btn-whatsapp {
+        display: inline-block;
+        background: #25d366;
+        color: #fff;
+        padding: 14px 28px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: background 0.3s, transform 0.2s;
+      }
+      #contact .btn-whatsapp:hover {
+        background: #1faa57;
+        transform: translateY(-2px);
+      }
+
+      /* — Utility / Reveal Animations — */
+      .fade-in {
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+      }
+      .fade-in.visible {
+        opacity: 1;
+        transform: none;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navbar -->
+    <header>
+      <div class="nav-container">
+        <a href="#hero" class="nav-logo">Deteksi Stunting</a>
+        <nav class="nav-menu">
+          <a href="#hero">Home</a>
+          <a href="#about">Tentang</a>
+          <a href="#deteksi">Deteksi</a>
+          <a href="#hasil">Hasil</a>
+          <a href="#contact">Kontak</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="hero">
+      <div class="hero-content fade-in">
+        <h1>Deteksi Stunting Bayi secara Cepat & Akurat</h1>
+        <p>
+          Masukkan data balita dan dapatkan prediksi status gizi stunting dengan
+          rekomendasi yang tepat.
+        </p>
+        <button class="btn-primary" onclick="scrollToSection('deteksi')">
+          Mulai Deteksi
+        </button>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about">
+      <div class="about-container fade-in">
+        <h2>Tentang Aplikasi</h2>
+        <p>
+          Stunting adalah kondisi gagal tumbuh kronis pada balita akibat
+          kekurangan gizi jangka panjang. Aplikasi ini memanfaatkan model
+          machine learning sederhana untuk membantu mendeteksi risiko stunting
+          berdasarkan data umur, tinggi badan, dan jenis kelamin.
+        </p>
+      </div>
+    </section>
+
+    <!-- Form / Deteksi Section -->
+    <section id="deteksi">
+      <div class="deteksi-flex fade-in">
+        <div class="form-wrapper">
+          <h2>Form Deteksi</h2>
+          <form id="formDeteksi">
+            <label for="jenis_kelamin">Jenis Kelamin</label>
+            <select name="jenis_kelamin" id="jenis_kelamin">
+              <option value="laki-laki">Laki-laki</option>
+              <option value="perempuan">Perempuan</option>
+            </select>
+            <label for="umur">Umur (bulan)</label>
+            <input type="number" name="umur" id="umur" min="0" value="0" />
+            <label for="tinggi">Tinggi Badan (cm)</label>
+            <input
+              type="number"
+              name="tinggi"
+              id="tinggi"
+              step="0.1"
+              min="0"
+              value="45"
+            />
+            <button type="submit">Prediksi Stunting</button>
+          </form>
+        </div>
+        <div class="hasil-wrapper">
+          <div class="result-card" id="resultCard">
+            <div class="result-status">
+              <span class="result-icon" id="resIcon">🔍</span>
+              <span class="label" id="resLabel">Belum ada hasil deteksi</span>
+            </div>
+            <div class="text" id="resText">
+              Silakan isi data balita dan klik Prediksi Stunting untuk melihat
+              hasil.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact / Footer -->
+    <section id="contact">
+      <div class="contact-container fade-in">
+        <h2>Kontak Kami</h2>
+        <p>
+          Butuh bantuan atau ingin tahu lebih lanjut? Hubungi kami via WhatsApp:
+        </p>
+        <a
+          href="https://wa.me/6281234567890"
+          class="btn-whatsapp"
+          target="_blank"
+          >Chat via WhatsApp</a
+        >
+      </div>
+    </section>
+
+    <script>
+      // Fungsi scrollTo
+      function scrollToSection(id) {
+        const elem = document.getElementById(id);
+        if (elem) {
+          elem.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      // Animasi fade-in on scroll
+      const faders = document.querySelectorAll(".fade-in");
+      const appearOptions = {
+        threshold: 0.2,
+        rootMargin: "0px 0px -80px 0px",
+      };
+      const appearOnScroll = new IntersectionObserver(function (
+        entries,
+        observer
+      ) {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        });
+      },
+      appearOptions);
+      faders.forEach((f) => {
+        appearOnScroll.observe(f);
+      });
+
+      // Submit form & fetch hasil
+      const form = document.getElementById("formDeteksi");
+      const resultCard = document.getElementById("resultCard");
+      const resLabel = document.getElementById("resLabel");
+      const resText = document.getElementById("resText");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        resLabel.textContent = "Memproses...";
+        resText.textContent = "";
+        const data = {
+          jenis_kelamin: form.jenis_kelamin.value,
+          umur: parseInt(form.umur.value, 10),
+          tinggi: parseFloat(form.tinggi.value),
+        };
+        try {
+          const resp = await fetch("/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+          const hasil = await resp.json();
+          // Tampilkan status, deskripsi, persentase bar, dan tinggi
+          resLabel.textContent = hasil.status;
+
+          // Status color
+          let statusColor = "#1976d2";
+          if (typeof hasil.status === "string") {
+            const s = hasil.status.toLowerCase();
+            if (s.includes("stunt")) statusColor = "#d32f2f"; // merah
+            else if (s.includes("normal") || s.includes("sehat"))
+              statusColor = "#388e3c"; // hijau
+            else statusColor = "#fbc02d"; // kuning
+          }
+          resLabel.style.color = statusColor;
+
+          // Persentase bar
+          let confVal =
+            typeof hasil.confidence === "number" ? hasil.confidence : null;
+          let confText =
+            hasil.confidence_text ||
+            (confVal !== null ? confVal.toFixed(2) + "%" : "N/A");
+          let tinggiText =
+            hasil.tinggi !== undefined
+              ? hasil.tinggi + " cm"
+              : hasil.input && hasil.input.tinggi
+              ? hasil.input.tinggi + " cm"
+              : "";
+
+          let barColor = statusColor;
+          let barWidth =
+            confVal !== null ? Math.max(0, Math.min(100, confVal)) : 0;
+
+          let percentBarHTML = `<div class="percent-bar"><div class="percent-bar-inner" style="width:${barWidth}%;background:${barColor};">${confText}</div></div>`;
+
+          resText.innerHTML =
+            (hasil.deskripsi ? hasil.deskripsi + "<br>" : "") +
+            percentBarHTML +
+            "<b>Tinggi Badan:</b> " +
+            tinggiText;
+        } catch (err) {
+          resLabel.textContent = "Error";
+          resLabel.style.color = "#d32f2f";
+          resText.textContent = "Gagal memproses: " + err;
+        }
+      });
+    </script>
+  </body>
+</html>
